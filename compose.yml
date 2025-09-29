@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: propshaft_webpack_vue
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: propshaft_webpack_vue_development
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ./bin/rails server -b 0.0.0.0 -p 3000
+    volumes:
+      - .:/rails:cached
+    ports:
+      - "3000:3000"
+    environment:
+      RAILS_ENV: development
+      DATABASE_HOST: db
+      DATABASE_USER: propshaft_webpack_vue
+      DATABASE_PASSWORD: password
+      DATABASE_NAME: propshaft_webpack_vue_development
+    depends_on:
+      - db
+
+volumes:
+  db-data:
